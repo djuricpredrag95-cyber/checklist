@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interaktivne Checkliste</title>
+
+<style>
+  body {
+    font-family: system-ui, Arial, sans-serif;
+    margin: 12px;
+    background: #f6f7f9;
+  }
+
+  h2, h3 {
+    margin-top: 28px;
+  }
+
+  .progress-wrapper {
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+    height: 18px;
+    margin: 8px 0;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #2e7d32);
+    width: 0%;
+    transition: width 0.3s;
+  }
+
+  .progress-text {
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 8px;
+  }
+
+  .item {
+    background: #fff;
+    padding: 6px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    font-size: 14px;
+  }
+
+  .unchecked {
+    background: #fff3f3;
+    border: 1px solid #f5c2c2;
+  }
+</style>
+</head>
+
+<body>
+
+<h2>Lista 1 – 1103</h2>
+<div class="progress-text" id="progressText1"></div>
+<div class="progress-wrapper">
+  <div class="progress-bar" id="progressBar1"></div>
+</div>
+<div id="list1" class="grid"></div>
+
+<h3>Nije štiklirano (1–1103)</h3>
+<div id="unchecked1" class="grid"></div>
+
+<hr>
+
+<h2>Lista 2 – 997</h2>
+<div class="progress-text" id="progressText2"></div>
+<div class="progress-wrapper">
+  <div class="progress-bar" id="progressBar2"></div>
+</div>
+<div id="list2" class="grid"></div>
+
+<h3>Nije štiklirano (1–997)</h3>
+<div id="unchecked2" class="grid"></div>
+
+<script>
+function createChecklist(listId, uncheckedId, barId, textId, storageKey, max) {
+  const list = document.getElementById(listId);
+  const unchecked = document.getElementById(uncheckedId);
+  const bar = document.getElementById(barId);
+  const text = document.getElementById(textId);
+
+  let state = JSON.parse(localStorage.getItem(storageKey) || "{}");
+
+  function updateUI() {
+    unchecked.innerHTML = "";
+    let checkedCount = 0;
+
+    for (let i = 1; i <= max; i++) {
+      if (state[i]) {
+        checkedCount++;
+      } else {
+        const d = document.createElement("div");
+        d.className = "item unchecked";
+        d.textContent = i;
+        unchecked.appendChild(d);
+      }
+    }
+
+    const percent = Math.round((checkedCount / max) * 100);
+    bar.style.width = percent + "%";
+    text.textContent = `Završeno: ${checkedCount} / ${max} (${percent}%)`;
+  }
+
+  for (let i = 1; i <= max; i++) {
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = state[i] || false;
+
+    cb.addEventListener("change", () => {
+      state[i] = cb.checked;
+      localStorage.setItem(storageKey, JSON.stringify(state));
+      updateUI();
+    });
+
+    const label = document.createElement("span");
+    label.textContent = i;
+
+    div.appendChild(cb);
+    div.appendChild(label);
+    list.appendChild(div);
+  }
+
+  updateUI();
+}
+
+createChecklist("list1", "unchecked1", "progressBar1", "progressText1", "check_1103", 1103);
+createChecklist("list2", "unchecked2", "progressBar2", "progressText2", "check_997", 997);
+</script>
+
+</body>
+</html>
